@@ -6,6 +6,7 @@ A simple CRUD Web API built with ASP.NET Core, Dapper ORM, and vertical slice ar
 This project demonstrates:
 - **Part 1**: Building a clean Web API with vertical slice architecture and Dapper
 - **Part 2**: Containerization with Docker and automatic database setup
+- **Part 3**: Deploy to ECS
 
 ## Features
 
@@ -168,7 +169,84 @@ docker-compose down -v
 docker-compose ps
 ```
 
+## Deployment to AWS ECS
 
+### Prerequisites
+- AWS CLI installed and configured
+- AWS account with appropriate permissions
+- Docker Desktop running
+
+### Step 1: Push Docker Image to Amazon ECR
+
+**1. Create an ECR Repository**
+- Navigate to AWS Console → Elastic Container Registry (ECR)
+- Click "Create repository"
+- Repository name: `<your-repo-name>`
+- Note your AWS account ID and region
+
+**2. Authenticate Docker to ECR**
+```bash
+# Login to ECR (replace <AWS_ACCOUNT_ID> and <REGION> with your values)
+aws ecr get-login-password --region <REGION> | docker login --username AWS --password-stdin <AWS_ACCOUNT_ID>.dkr.ecr.<REGION>.amazonaws.com
+```
+
+**3. Build the Docker Image**
+```bash
+# Navigate to the .docker directory
+cd .docker
+
+# Build using docker-compose (creates image: docker-demoapi)
+docker-compose build
+
+# Or build directly from Dockerfile
+docker build -t docker-demoapi -f Dockerfile ..
+```
+
+**4. Tag the Image for ECR**
+```bash
+# Tag the local image with your ECR repository URI
+docker tag docker-demoapi <AWS_ACCOUNT_ID>.dkr.ecr.<REGION>.amazonaws.com/<REPOSITORY_NAME>
+```
+
+**5. Push to ECR**
+```bash
+# Push the image to ECR
+docker push <AWS_ACCOUNT_ID>.dkr.ecr.<REGION>.amazonaws.com/<REPOSITORY_NAME>
+```
+
+**6. Verify Upload**
+- Go to ECR in AWS Console
+- Check your repository for the uploaded image
+- Note the image URI for ECS deployment
+
+### AWS Deployment Commands Reference
+
+```bash
+# View local Docker images
+docker images | findstr demoapi
+
+# Check ECR repositories
+aws ecr describe-repositories --region <REGION>
+
+# List images in ECR repository
+aws ecr describe-images --repository-name <REPOSITORY_NAME> --region <REGION>
+
+# Re-authenticate (tokens expire after 12 hours)
+aws ecr get-login-password --region <REGION> | docker login --username AWS --password-stdin <AWS_ACCOUNT_ID>.dkr.ecr.<REGION>.amazonaws.com
+```
+
+### Key Learning Notes
+
+**Image Naming Convention:**
+- **Local image**: `docker-demoapi` (created by docker-compose)
+- **ECR image**: `<AWS_ACCOUNT_ID>.dkr.ecr.<REGION>.amazonaws.com/<REPOSITORY_NAME>`
+- Format: `<account-id>.dkr.ecr.<region>.amazonaws.com/<repository-name>`
+
+**Important:**
+- ECR login tokens expire after 12 hours
+- Always ensure you're in the correct AWS region
+- Tag and push must use the full ECR URI
+- The local image name (`docker-demoapi`) is determined by the docker-compose folder and service name
 
 ## License
 
