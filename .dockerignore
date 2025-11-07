@@ -1,0 +1,33 @@
+﻿# .NET build artifacts
+bin/
+obj/
+.vs/
+.vscode/
+
+# Git
+.git/
+.gitignore
+
+# Documentation
+README.md
+*.md
+
+# Docker
+.docker/
+Dockerfile*
+.dockerignore
+
+# Scripts
+.scripts/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Runtime files
+*.user
+*.suo
+*.cache
